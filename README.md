@@ -14,4 +14,6 @@ Projeto base para monitoramento de nível com ESP32-C3 e integração com Alexa.
 Copie `secrets.h.example` para `secrets.h` e ajuste as configurações necessárias em `config.h`.
 ## Arquitetura (UML 2)
 
-![Diagrama de Implantação UML 2](docs/uml/deployment.png)
+<p align="center">
+  <img src="docs/uml/deployment.png" alt="Diagrama de Implantação UML 2" width="900" />
+</p>
