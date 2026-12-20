@@ -1,0 +1,30 @@
+@startuml
+skinparam componentStyle uml2
+
+package "firmware/arduino/level_monitor" {
+  [config.h / secrets.h] as CFG
+  [MQTT TLS Client] as MQTTS
+  [LevelSampler] as SMP
+}
+
+package "backend" {
+  [Lambda Handler (index.mjs)] as HDL
+  [EnvConfig (DEVICE_ID, TABLE_NAME, SKILL_ID, STALE_MINUTES)] as ENV
+  [DynamoDBRepository] as REPO
+}
+
+package "alexa" {
+  [InteractionModel (pt-BR JSON)] as IM
+  [InvocationName (caxadagua dev)] as INV
+  [Distribution / Privacy] as DIST
+}
+
+SMP --> MQTTS
+CFG --> MQTTS
+CFG --> SMP
+
+ENV --> HDL
+HDL --> REPO
+INV --> IM
+IM --> HDL : Endpoint ARN
+@enduml
