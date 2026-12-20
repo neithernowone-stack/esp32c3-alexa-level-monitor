@@ -1,0 +1,19 @@
+const iam = require('aws-cdk-lib/aws-iam');
+
+const role = new iam.Role(this, 'AlexaReservatorioRole', {
+  roleName: 'AlexaReservatorio02-role-mud7s1l8',
+  assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
+});
+
+role.addToPolicy(new iam.PolicyStatement({
+  sid: 'ReservatorioEstadoReadWrite',
+  actions: [
+    'dynamodb:GetItem',
+    'dynamodb:PutItem',
+    'dynamodb:UpdateItem',
+    'dynamodb:Scan',
+  ],
+  resources: [
+    'arn:aws:dynamodb:us-east-1:448168600294:table/ReservatorioEstado',
+  ],
+}));
