@@ -1,0 +1,36 @@
+@startuml
+skinparam componentStyle uml2
+left to right direction
+
+node "Campo / Borda" {
+  artifact "ESP32-C3\n(level_monitor)" as ESP
+  component "Sensores de Nível\n(lower / upper)" as SENS
+}
+
+cloud "Broker MQTT (TLS)" as MQTT
+
+node "AWS (us-east-1 · 448168600294)" {
+  database "DynamoDB\nReservatorioEstado\n(PK: deviceId)" as DDB
+  component "Lambda\nAlexaReservatorio02\n(index.mjs)" as LAMBDA
+  frame "IAM Role\nAlexaReservatorio02-role-mud7s1l8" {
+    artifact "ReservatorioEstadoReadWrite\n(GetItem, PutItem, UpdateItem, Scan)" as POL_DDB
+    artifact "AWSLambdaBasicExecutionRole" as POL_LOG
+  }
+}
+
+cloud "Amazon Alexa Services" {
+  component "ASK Skill\nCaxaDágua Dev\n(pt-BR)" as SKILL
+}
+
+actor "Usuário / Echo" as USER
+
+SENS --> ESP : sinais digitais
+ESP --> MQTT : MQTT sobre TLS\n(sampleAt, level, trend)
+MQTT --> DDB : ingestão / atualização\n(reservatorio-01)
+
+USER --> SKILL : voz / simulador\n("caxadagua dev")
+SKILL --> LAMBDA : HTTPS (ASK JSON)
+LAMBDA --> DDB : leitura / escrita\n(DEVICE_ID, TABLE_NAME)
+LAMBDA ..> POL_DDB : assume
+LAMBDA ..> POL_LOG : assume
+@enduml
