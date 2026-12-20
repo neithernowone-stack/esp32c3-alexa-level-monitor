@@ -1,6 +1,10 @@
 
 #include <WiFi.h>
+#include <WiFiClientSecure.h>
 #include <PubSubClient.h>
+
+#include "config.h"
+#include "secrets.h"
 
 // ======================================
 // CONFIGURACAO WIFI
@@ -8,6 +12,7 @@
 
 const char* WIFI_SSID = "SEU_WIFI";
 const char* WIFI_PASSWORD = "SUA_SENHA";
+// WiFiClientSecure wifiClient;
 
 // ======================================
 // CONFIGURACAO MQTT
@@ -20,6 +25,7 @@ const char* MQTT_USER = "usuario";
 const char* MQTT_PASSWORD = "senha";
 
 const char* DEVICE_ID = "esp32c3-level-001";
+// PubSubClient mqtt(wifiClient);
 
 // ======================================
 // SENSORES XKC-Y25-V
@@ -261,12 +267,19 @@ void loop() {
 
   }
 
+  
   if (!mqtt.connected()) {
 
     conectarMQTT();
 
   }
-
+if (mqtt.connect(
+    DEVICE_ID,
+    MQTT_USER,
+    MQTT_PASSWORD
+)) {
+    Serial.println("MQTT TLS conectado");
+}
   mqtt.loop();
 
   if (millis() - lastRead >= READ_INTERVAL) {
