@@ -1,0 +1,25 @@
+@startuml
+autonumber
+actor "Usuário" as U
+participant "Alexa Skill\n(CaxaDágua Dev)" as ASK
+participant "Lambda\nAlexaReservatorio02" as LMB
+database "DynamoDB\nReservatorioEstado" as DDB
+
+U -> ASK : "abra caxadagua dev"
+ASK --> U : "Monitor da caixa d'água ativado..."
+
+U -> ASK : "qual é o nível"
+ASK -> LMB : Launch / GetTankLevelIntent\n(SKILL_ID, locale=pt-BR)
+
+LMB -> DDB : GetItem / Scan\n(deviceId = DEVICE_ID)
+alt Permissão IAM OK
+  DDB --> LMB : item (level, trend, online,\nlower, upper, sampleAt, receiveAt)
+  LMB -> LMB : valida STALE_MINUTES\ne formata resposta pt-BR
+  LMB --> ASK : JSON Output\n(outputSpeech, shouldEndSession)
+  ASK --> U : informa nível e tendência
+else AccessDeniedException
+  DDB --> LMB : AccessDeniedException
+  LMB --> ASK : mensagem de erro / fallback
+  ASK --> U : falha de permissão
+end
+@enduml
