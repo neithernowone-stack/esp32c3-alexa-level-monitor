@@ -1,0 +1,16 @@
+@startuml
+[*] --> Offline : sem telemetria /\nfora de STALE_MINUTES
+
+state Online {
+  [*] --> Intermediaria
+  Intermediaria --> Enchendo : lower=true &\ntendência subida
+  Enchendo --> Cheia : upper=true
+  Cheia --> Esvaziando : upper=false &\ntendência descida
+  Esvaziando --> Baixa : lower=true
+  Baixa --> Enchendo : bombeamento / entrada
+  Intermediaria --> Estavel : sem variação
+}
+
+Online --> Offline : timeout > STALE_MINUTES\nou online=false
+Offline --> Online : novo sampleAt válido
+@enduml
