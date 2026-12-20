@@ -1,0 +1,46 @@
+@startuml
+class ReservatorioEstado {
+  +String deviceId <<PK>>
+  +TankLevel level
+  +TankTrend trend
+  +Boolean online
+  +Boolean lower
+  +Boolean upper
+  +String sampleAt
+  +String receiveAt
+}
+
+enum TankLevel {
+  VAZIA
+  BAIXA
+  INTERMEDIARIA
+  CHEIA
+}
+
+enum TankTrend {
+  ESTAVEL
+  ENCHENDO
+  ESVAZIANDO
+  DESCONHECIDA
+}
+
+class LambdaEnvConfig {
+  +String DEVICE_ID
+  +String TABLE_NAME
+  +String SKILL_ID
+  +Integer STALE_MINUTES
+  +String DEVICE_TOKEN
+}
+
+class AlexaReservatorio02 {
+  -LambdaEnvConfig env
+  +handle(request, context) : AlexaResponse
+  -readState(deviceId) : ReservatorioEstado
+  -isStale(sampleAt, staleMinutes) : Boolean
+}
+
+AlexaReservatorio02 --> LambdaEnvConfig : usa
+AlexaReservatorio02 --> ReservatorioEstado : lê/atualiza
+ReservatorioEstado --> TankLevel
+ReservatorioEstado --> TankTrend
+@enduml
