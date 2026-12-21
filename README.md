@@ -9,7 +9,7 @@ Inclusive feito sobe o divino som de Vanessa Da Mata - Boa Sorte!
 - `firmware/arduino/level_monitor/` — firmware Arduino
 - `backend/` — serviços e integração de backend
 - `alexa/` — configuração e habilidades da Alexa
-- `docs/uml/` — diagramas UML
+- `docs/uml/` — diagramas UML, falta a documentação do MQTT
 
 ## Firmware
 
